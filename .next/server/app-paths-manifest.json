@@ -1,4 +1,4 @@
 {
-  "/favicon.ico/route": "app/favicon.ico/route.js",
-  "/page": "app/page.js"
+  "/(admin)/dashboard/(auth)/sign-in/page": "app/(admin)/dashboard/(auth)/sign-in/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js"
 }
