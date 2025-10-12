@@ -39,7 +39,7 @@ type LayoutConfig<Route extends LayoutRoutes = LayoutRoutes> = {
 // Validate ../../src/app/(admin)/dashboard/(auth)/sign-in/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/dashboard/sign-in">> = Specific
-  const handler = {} as typeof import("../../src/app/(admin)/dashboard/(auth)/sign-in/_components/form.jsx
+  const handler = {} as typeof import("../../src/app/(admin)/dashboard/(auth)/sign-in/page.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check
