@@ -6,13 +6,145 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
 }
-
 
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
-        
+
+enum Role {
+  superadmin
+  customer
+}
+
+enum StockStatus {
+  ready
+  preorder
+}
+
+enum OrderStatus {
+  success
+  pending
+  failed
+}
+
+// =========================================================
+// MODELS
+// =========================================================
+
+model User {
+  id       Int     @id @default(autoincrement())
+  name     String  @db.VarChar(255)
+  email    String  @unique @db.VarChar(255)
+  password String  @db.VarChar(255)
+  role     Role    @default(customer)
+  orders   Order[] // Relasi: Satu user bisa punya banyak orders
+  sessions Session[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Session {
+  id        String   @id
+  userId    Int
+  expiresAt DateTime
+
+  user      User     @relation(references: [id], fields: [userId], onDelete: Cascade)
+}
+
+model Brand {
+  id   Int    @id @default(autoincrement())
+  name String @db.VarChar(255)
+  logo String @db.VarChar(255)
+
+  products Product[] // Relasi: Satu brand bisa punya banyak products
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String @db.VarChar(255)
+
+  products Product[] // Relasi: Satu category bisa punya banyak products
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Location {
+  id   Int    @id @default(autoincrement())
+  name String @db.VarChar(255)
+
+  products Product[] // Relasi: Satu location bisa punya banyak products
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id Int @id @default(autoincrement())
+
+  brandId     Int
+  brand       Brand       @relation(fields: [brandId], references: [id])
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id])
+  locationId  Int
+  location    Location    @relation(fields: [locationId], references: [id])
+  name        String      @db.VarChar(255)
+  description String      @db.Text
+  price       BigInt      @db.BigInt
+  stock       StockStatus @default(ready)
+  images      String[]
+
+  orders OrderProduct[] // Relasi: Satu product bisa punya banyak orderProducts
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id     Int         @id @default(autoincrement())
+  userId Int
+  user   User        @relation(fields: [userId], references: [id])
+  code   String      @unique @db.Text
+  total  BigInt      @db.BigInt
+  status OrderStatus @default(pending)
+
+  detail   OrderDetail?
+  products OrderProduct[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderDetail {
+  id Int @id @default(autoincrement())
+
+  orderId     Int     @unique
+  order       Order   @relation(fields: [orderId], references: [id])
+  name        String  @db.VarChar(255)
+  phone       String  @db.VarChar(255)
+  address     String  @db.VarChar(255)
+  city        String  @db.VarChar(255)
+  postal_code String  @db.VarChar(255)
+  notes       String? @db.VarChar(255)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderProduct {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
